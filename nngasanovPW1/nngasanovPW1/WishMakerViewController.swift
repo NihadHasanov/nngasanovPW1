@@ -52,6 +52,9 @@ final class WishMakerViewController: UIViewController {
         static let buttonBackgroundColor: UIColor = .white
         static let buttonTextColor: UIColor = .black
 
+        static let addWishButtonTitle: String = "My wishes"
+        static let addWishButtonTextColor: UIColor = .systemPink
+        
         static let controlBorderWidth: CGFloat = 1
 
         static let controlBorderColor = UIColor(
@@ -76,6 +79,7 @@ final class WishMakerViewController: UIViewController {
     private let hexColorButton = UIButton(type: .system)
     private let colorPickerButton = UIButton(type: .system)
     private let colorActionsStack = UIStackView()
+    private let addWishButton: UIButton = UIButton(type: .system)
 
     
     
@@ -112,6 +116,7 @@ final class WishMakerViewController: UIViewController {
     private func configureUI() {
         configureTitle()
         configureDescription()
+        configureAddWishButton()
         configureToggleControlsButton()
         configureColorActions()
         configureSliders()
@@ -180,6 +185,54 @@ final class WishMakerViewController: UIViewController {
         ])
     }
     
+    // Настраиваем кнопку открытия списка желаний
+    private func configureAddWishButton() {
+        addWishButton.translatesAutoresizingMaskIntoConstraints = false
+
+        view.addSubview(addWishButton)
+
+        addWishButton.backgroundColor = Constants.buttonBackgroundColor
+
+        addWishButton.setTitle(
+            Constants.addWishButtonTitle,
+            for: .normal
+        )
+
+        addWishButton.setTitleColor(
+            Constants.addWishButtonTextColor,
+            for: .normal
+        )
+
+        addWishButton.layer.cornerRadius = Constants.buttonCornerRadius
+
+        // Вызываем метод при нажатии на кнопку
+        addWishButton.addTarget(
+            self,
+            action: #selector(addWishButtonPressed),
+            for: .touchUpInside
+        )
+
+        // Размещаем кнопку внизу экрана
+        NSLayoutConstraint.activate([
+            addWishButton.leadingAnchor.constraint(
+                equalTo: view.safeAreaLayoutGuide.leadingAnchor,
+                constant: Constants.horizontalInset
+            ),
+            addWishButton.trailingAnchor.constraint(
+                equalTo: view.safeAreaLayoutGuide.trailingAnchor,
+                constant: -Constants.horizontalInset
+            ),
+            addWishButton.bottomAnchor.constraint(
+                equalTo: view.safeAreaLayoutGuide.bottomAnchor,
+                constant: -Constants.buttonBottomInset
+            ),
+            addWishButton.heightAnchor.constraint(
+                equalToConstant: Constants.buttonHeight
+            )
+        ])
+    }
+    
+
 
     // Настраиваем кнопку скрытия и показа элементов управления
     private func configureToggleControlsButton() {
@@ -211,7 +264,7 @@ final class WishMakerViewController: UIViewController {
         view.addSubview(toggleControlsButton)
 
         
-        // Размещаем кнопку внизу экрана
+        // Размещаем кнопку над кнопкой My wishes
         NSLayoutConstraint.activate([
             toggleControlsButton.leadingAnchor.constraint(
                 equalTo: view.safeAreaLayoutGuide.leadingAnchor,
@@ -222,8 +275,8 @@ final class WishMakerViewController: UIViewController {
                 constant: -Constants.horizontalInset
             ),
             toggleControlsButton.bottomAnchor.constraint(
-                equalTo: view.safeAreaLayoutGuide.bottomAnchor,
-                constant: -Constants.buttonBottomInset
+                equalTo: addWishButton.topAnchor,
+                constant: -Constants.controlsSpacing
             ),
             toggleControlsButton.heightAnchor.constraint(
                 equalToConstant: Constants.buttonHeight
@@ -240,7 +293,8 @@ final class WishMakerViewController: UIViewController {
             hexColorButton,
             colorPickerButton,
             randomColorButton,
-            toggleControlsButton
+            toggleControlsButton,
+            addWishButton
         ]
 
         for control in controls {
@@ -437,6 +491,12 @@ final class WishMakerViewController: UIViewController {
 
     // MARK: - Actions
 
+    // Обрабатываем нажатие на кнопку My wishes
+    @objc
+    private func addWishButtonPressed() {
+        // Открытие нового экрана добавим в следующем пункте
+    }
+    
     // Открываем стандартную палитру цветов iOS
     private func showColorPicker() {
         let colorPicker = UIColorPickerViewController()
