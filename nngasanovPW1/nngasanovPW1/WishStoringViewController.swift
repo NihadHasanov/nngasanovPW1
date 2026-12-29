@@ -108,11 +108,49 @@ final class WishStoringViewController: UIViewController {
         saveWishes()
         table.reloadData()
     }
+    
+    // Удаляем желание из массива и таблицы
+    private func deleteWish(at indexPath: IndexPath) {
+        guard indexPath.section == Constants.writtenWishesSection,
+              wishArray.indices.contains(indexPath.row)
+        else {
+            return
+        }
+
+        wishArray.remove(at: indexPath.row)
+        saveWishes()
+
+        table.deleteRows(
+            at: [indexPath],
+            with: .automatic
+        )
+    }
 }
 
 // MARK: - UITableViewDataSource
 
 extension WishStoringViewController: UITableViewDataSource {
+    
+    // Разрешаем удаление только записанных желаний
+    func tableView(
+        _ tableView: UITableView,
+        canEditRowAt indexPath: IndexPath
+    ) -> Bool {
+        return indexPath.section == Constants.writtenWishesSection
+    }
+    
+    // Обрабатываем удаление желания свайпом
+    func tableView(
+        _ tableView: UITableView,
+        commit editingStyle: UITableViewCell.EditingStyle,
+        forRowAt indexPath: IndexPath
+    ) {
+        guard editingStyle == .delete else {
+            return
+        }
+
+        deleteWish(at: indexPath)
+    }
 
     // Возвращаем количество секций таблицы
     func numberOfSections(in tableView: UITableView) -> Int {
