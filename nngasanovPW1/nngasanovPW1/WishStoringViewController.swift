@@ -13,6 +13,8 @@ final class WishStoringViewController: UIViewController {
     // MARK: - Properties
 
     private let table: UITableView = UITableView(frame: .zero)
+    // Храним записанные желания
+    private var wishArray: [String] = ["I wish to center this wish"]
 
     // MARK: - Lifecycle
 
@@ -33,6 +35,16 @@ final class WishStoringViewController: UIViewController {
 
         table.backgroundColor = .red
         table.separatorStyle = .none
+        
+        // Регистрируем собственную ячейку таблицы
+        table.register(
+            WrittenWishCell.self,
+            forCellReuseIdentifier: WrittenWishCell.reuseId
+        )
+
+        // Высота ячейки зависит от длины текста
+        table.rowHeight = UITableView.automaticDimension
+        
         table.dataSource = self
         table.layer.cornerRadius = Constants.tableCornerRadius
         table.clipsToBounds = true
@@ -62,19 +74,30 @@ final class WishStoringViewController: UIViewController {
 
 extension WishStoringViewController: UITableViewDataSource {
 
-    // Возвращаем количество строк в таблице
+    // Количество строк равно количеству желаний
     func tableView(
         _ tableView: UITableView,
         numberOfRowsInSection section: Int
     ) -> Int {
-        return 0
+        return wishArray.count
     }
 
-    // Возвращаем ячейку для указанной строки
+    // Создаём ячейку и передаём в неё текст желания
     func tableView(
         _ tableView: UITableView,
         cellForRowAt indexPath: IndexPath
     ) -> UITableViewCell {
-        return UITableViewCell()
+        let cell: UITableViewCell = tableView.dequeueReusableCell(
+            withIdentifier: WrittenWishCell.reuseId,
+            for: indexPath
+        )
+
+        guard let wishCell = cell as? WrittenWishCell else {
+            return cell
+        }
+
+        wishCell.configure(with: wishArray[indexPath.row])
+
+        return wishCell
     }
 }
