@@ -494,8 +494,19 @@ final class WishMakerViewController: UIViewController {
     // Обрабатываем нажатие на кнопку My wishes
     @objc
     private func addWishButtonPressed() {
-        // Открытие нового экрана добавим в следующем пункте
+        let wishStoringViewController: WishStoringViewController =
+            WishStoringViewController()
+
+        // Открываем экран поверх главного экрана
+        wishStoringViewController.modalPresentationStyle = .pageSheet
+
+        // Показываем полоску для закрытия экрана свайпом
+        wishStoringViewController.sheetPresentationController?
+            .prefersGrabberVisible = true
+
+        present(wishStoringViewController, animated: true)
     }
+    
     
     // Открываем стандартную палитру цветов iOS
     private func showColorPicker() {
