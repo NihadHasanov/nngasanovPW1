@@ -39,6 +39,7 @@ final class WishStoringViewController: UIViewController {
 
         table.backgroundColor = .clear
         table.separatorStyle = .none
+        table.keyboardDismissMode = .onDrag
         
         // Регистрируем собственную ячейку таблицы
         table.register(
@@ -64,7 +65,7 @@ final class WishStoringViewController: UIViewController {
                 constant: Constants.tableOffset
             ),
             table.bottomAnchor.constraint(
-                equalTo: view.safeAreaLayoutGuide.bottomAnchor,
+                equalTo: view.keyboardLayoutGuide.topAnchor,
                 constant: -Constants.tableOffset
             ),
             table.leadingAnchor.constraint(
@@ -76,6 +77,14 @@ final class WishStoringViewController: UIViewController {
                 constant: -Constants.tableOffset
             )
         ])
+    }
+    
+    // MARK: - Wish Management
+
+    // Добавляем желание в массив и обновляем таблицу
+    private func appendWish(_ wish: String) {
+        wishArray.append(wish)
+        table.reloadData()
     }
 }
 
@@ -112,10 +121,20 @@ extension WishStoringViewController: UITableViewDataSource {
     ) -> UITableViewCell {
         switch indexPath.section {
         case Constants.addWishSection:
-            return tableView.dequeueReusableCell(
+            let cell: UITableViewCell = tableView.dequeueReusableCell(
                 withIdentifier: AddWishCell.reuseId,
                 for: indexPath
             )
+
+            guard let addWishCell = cell as? AddWishCell else {
+                return cell
+            }
+
+            addWishCell.addWish = { [weak self] wish in
+                self?.appendWish(wish)
+            }
+
+            return addWishCell
 
         case Constants.writtenWishesSection:
             let cell: UITableViewCell = tableView.dequeueReusableCell(

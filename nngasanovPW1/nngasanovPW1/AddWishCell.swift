@@ -28,11 +28,15 @@ final class AddWishCell: UITableViewCell {
     }
 
     // MARK: - Properties
+    
+    // Передаём текст желания в контроллер
+    var addWish: ((String) -> Void)?
 
     private let titleLabel: UILabel = UILabel()
     private let wishTextView: UITextView = UITextView()
     private let addButton: UIButton = UIButton(type: .system)
     private let stack: UIStackView = UIStackView()
+    
 
     // MARK: - Lifecycle
 
@@ -76,6 +80,7 @@ final class AddWishCell: UITableViewCell {
         wishTextView.font = UIFont.preferredFont(forTextStyle: .body)
         wishTextView.layer.cornerRadius = Constants.textViewRadius
         wishTextView.accessibilityLabel = Constants.titleText
+        wishTextView.delegate = self
     }
 
     // Настраиваем кнопку добавления желания
@@ -90,11 +95,22 @@ final class AddWishCell: UITableViewCell {
             for: .normal
         )
 
+        addButton.setTitleColor(
+            .tertiaryLabel,
+            for: .disabled
+        )
+
         addButton.backgroundColor = .systemBackground
         addButton.layer.cornerRadius = Constants.buttonRadius
 
-        // Действие кнопки добавим в следующем пункте
+        // Пока поле пустое, кнопка недоступна
         addButton.isEnabled = false
+
+        addButton.addTarget(
+            self,
+            action: #selector(addButtonPressed),
+            for: .touchUpInside
+        )
     }
 
     // Размещаем элементы друг под другом
@@ -144,5 +160,39 @@ final class AddWishCell: UITableViewCell {
                 equalToConstant: Constants.buttonHeight
             )
         ])
+    }
+    
+    // MARK: - Actions
+
+    // Проверяем текст и передаём желание в контроллер
+    @objc
+    private func addButtonPressed() {
+        let wish: String = (wishTextView.text ?? "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+
+        guard !wish.isEmpty, let addWish = addWish else {
+            return
+        }
+
+        // Очищаем поле и скрываем клавиатуру
+        wishTextView.text = ""
+        wishTextView.resignFirstResponder()
+        addButton.isEnabled = false
+
+        addWish(wish)
+    }
+}
+
+
+// MARK: - UITextViewDelegate
+
+extension AddWishCell: UITextViewDelegate {
+
+    // Делаем кнопку доступной, если введён непустой текст
+    func textViewDidChange(_ textView: UITextView) {
+        let wish: String = (textView.text ?? "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+
+        addButton.isEnabled = !wish.isEmpty
     }
 }
