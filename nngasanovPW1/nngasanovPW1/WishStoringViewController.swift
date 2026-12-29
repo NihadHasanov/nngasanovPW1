@@ -8,6 +8,10 @@ final class WishStoringViewController: UIViewController {
     private enum Constants {
         static let tableCornerRadius: CGFloat = 20
         static let tableOffset: CGFloat = 16
+        static let sectionCount: Int = 2
+        static let addWishSection: Int = 0
+        static let writtenWishesSection: Int = 1
+        static let addWishRowCount: Int = 1
     }
 
     // MARK: - Properties
@@ -21,7 +25,7 @@ final class WishStoringViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        view.backgroundColor = .blue
+        view.backgroundColor = .systemBackground
         configureTable()
     }
 
@@ -33,13 +37,18 @@ final class WishStoringViewController: UIViewController {
 
         view.addSubview(table)
 
-        table.backgroundColor = .red
+        table.backgroundColor = .clear
         table.separatorStyle = .none
         
         // Регистрируем собственную ячейку таблицы
         table.register(
             WrittenWishCell.self,
             forCellReuseIdentifier: WrittenWishCell.reuseId
+        )
+        
+        table.register(
+            AddWishCell.self,
+            forCellReuseIdentifier: AddWishCell.reuseId
         )
 
         // Высота ячейки зависит от длины текста
@@ -74,30 +83,56 @@ final class WishStoringViewController: UIViewController {
 
 extension WishStoringViewController: UITableViewDataSource {
 
-    // Количество строк равно количеству желаний
+    // Возвращаем количество секций таблицы
+    func numberOfSections(in tableView: UITableView) -> Int {
+        return Constants.sectionCount
+    }
+
+    // Определяем количество строк в каждой секции
     func tableView(
         _ tableView: UITableView,
         numberOfRowsInSection section: Int
     ) -> Int {
-        return wishArray.count
+        switch section {
+        case Constants.addWishSection:
+            return Constants.addWishRowCount
+
+        case Constants.writtenWishesSection:
+            return wishArray.count
+
+        default:
+            return 0
+        }
     }
 
-    // Создаём ячейку и передаём в неё текст желания
+    // Создаём нужный тип ячейки в зависимости от секции
     func tableView(
         _ tableView: UITableView,
         cellForRowAt indexPath: IndexPath
     ) -> UITableViewCell {
-        let cell: UITableViewCell = tableView.dequeueReusableCell(
-            withIdentifier: WrittenWishCell.reuseId,
-            for: indexPath
-        )
+        switch indexPath.section {
+        case Constants.addWishSection:
+            return tableView.dequeueReusableCell(
+                withIdentifier: AddWishCell.reuseId,
+                for: indexPath
+            )
 
-        guard let wishCell = cell as? WrittenWishCell else {
-            return cell
+        case Constants.writtenWishesSection:
+            let cell: UITableViewCell = tableView.dequeueReusableCell(
+                withIdentifier: WrittenWishCell.reuseId,
+                for: indexPath
+            )
+
+            guard let wishCell = cell as? WrittenWishCell else {
+                return cell
+            }
+
+            wishCell.configure(with: wishArray[indexPath.row])
+
+            return wishCell
+
+        default:
+            return UITableViewCell()
         }
-
-        wishCell.configure(with: wishArray[indexPath.row])
-
-        return wishCell
     }
 }
