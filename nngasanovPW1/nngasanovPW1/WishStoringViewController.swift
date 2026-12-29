@@ -12,13 +12,18 @@ final class WishStoringViewController: UIViewController {
         static let addWishSection: Int = 0
         static let writtenWishesSection: Int = 1
         static let addWishRowCount: Int = 1
+        static let wishesKey: String = "writtenWishes"
     }
 
     // MARK: - Properties
 
     private let table: UITableView = UITableView(frame: .zero)
+    
+    // Хранилище записанных желаний
+    private let defaults: UserDefaults = UserDefaults.standard
+    
     // Храним записанные желания
-    private var wishArray: [String] = ["I wish to center this wish"]
+    private var wishArray: [String] = []
 
     // MARK: - Lifecycle
 
@@ -26,6 +31,7 @@ final class WishStoringViewController: UIViewController {
         super.viewDidLoad()
 
         view.backgroundColor = .systemBackground
+        loadWishes()
         configureTable()
     }
 
@@ -81,9 +87,25 @@ final class WishStoringViewController: UIViewController {
     
     // MARK: - Wish Management
 
-    // Добавляем желание в массив и обновляем таблицу
+    // Загружаем сохранённые желания
+    private func loadWishes() {
+        wishArray = defaults.array(
+            forKey: Constants.wishesKey
+        ) as? [String] ?? []
+    }
+
+    // Сохраняем текущий список желаний
+    private func saveWishes() {
+        defaults.set(
+            wishArray,
+            forKey: Constants.wishesKey
+        )
+    }
+
+    // Добавляем желание, сохраняем его и обновляем таблицу
     private func appendWish(_ wish: String) {
         wishArray.append(wish)
+        saveWishes()
         table.reloadData()
     }
 }
