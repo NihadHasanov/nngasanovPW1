@@ -17,6 +17,7 @@ final class WishStoringViewController: UIViewController {
         static let editWishTitle: String = "Edit wish"
         static let cancelText: String = "Cancel"
         static let saveText: String = "Save"
+        static let shareActionText: String = "Share"
     }
 
     // MARK: - Properties
@@ -200,6 +201,31 @@ final class WishStoringViewController: UIViewController {
 
         present(alert, animated: true)
     }
+    
+    // Открываем системное меню для отправки желания
+    private func shareWish(at indexPath: IndexPath) {
+        guard indexPath.section == Constants.writtenWishesSection,
+              wishArray.indices.contains(indexPath.row)
+        else {
+            return
+        }
+
+        let wish: String = wishArray[indexPath.row]
+
+        let activityController: UIActivityViewController =
+            UIActivityViewController(
+                activityItems: [wish],
+                applicationActivities: nil
+            )
+
+        // Настраиваем расположение меню для iPad
+        if let popover = activityController.popoverPresentationController {
+            popover.sourceView = table
+            popover.sourceRect = table.rectForRow(at: indexPath)
+        }
+
+        present(activityController, animated: true)
+    }
 }
 
 // MARK: - UITableViewDataSource
@@ -295,7 +321,7 @@ extension WishStoringViewController: UITableViewDataSource {
 
 extension WishStoringViewController: UITableViewDelegate {
 
-    // Добавляем редактирование желания свайпом вправо
+    // Добавляем редактирование и отправку желания свайпом вправо
     func tableView(
         _ tableView: UITableView,
         leadingSwipeActionsConfigurationForRowAt indexPath: IndexPath
@@ -313,9 +339,19 @@ extension WishStoringViewController: UITableViewDelegate {
         }
 
         editAction.backgroundColor = .systemBlue
+        
+        let shareAction: UIContextualAction = UIContextualAction(
+            style: .normal,
+            title: Constants.shareActionText
+        ) { [weak self] _, _, completion in
+            completion(true)
+            self?.shareWish(at: indexPath)
+        }
+
+        shareAction.backgroundColor = .systemGreen
 
         let configuration: UISwipeActionsConfiguration =
-            UISwipeActionsConfiguration(actions: [editAction])
+            UISwipeActionsConfiguration(actions: [editAction, shareAction])
 
         configuration.performsFirstActionWithFullSwipe = false
 
