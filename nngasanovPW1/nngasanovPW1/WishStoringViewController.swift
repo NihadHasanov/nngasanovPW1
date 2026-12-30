@@ -13,6 +13,10 @@ final class WishStoringViewController: UIViewController {
         static let writtenWishesSection: Int = 1
         static let addWishRowCount: Int = 1
         static let wishesKey: String = "writtenWishes"
+        static let editActionText: String = "Edit"
+        static let editWishTitle: String = "Edit wish"
+        static let cancelText: String = "Cancel"
+        static let saveText: String = "Save"
     }
 
     // MARK: - Properties
@@ -62,6 +66,7 @@ final class WishStoringViewController: UIViewController {
         table.rowHeight = UITableView.automaticDimension
         
         table.dataSource = self
+        table.delegate = self
         table.layer.cornerRadius = Constants.tableCornerRadius
         table.clipsToBounds = true
 
@@ -124,6 +129,76 @@ final class WishStoringViewController: UIViewController {
             at: [indexPath],
             with: .automatic
         )
+    }
+    
+    
+    // Обновляем текст желания и сохраняем изменения
+    private func updateWish(_ wish: String, at indexPath: IndexPath) {
+        guard indexPath.section == Constants.writtenWishesSection,
+              wishArray.indices.contains(indexPath.row)
+        else {
+            return
+        }
+
+        wishArray[indexPath.row] = wish
+        saveWishes()
+
+        table.reloadRows(
+            at: [indexPath],
+            with: .automatic
+        )
+    }
+    
+    
+    // Показываем окно редактирования желания
+    private func showEditWishAlert(at indexPath: IndexPath) {
+        guard indexPath.section == Constants.writtenWishesSection,
+              wishArray.indices.contains(indexPath.row)
+        else {
+            return
+        }
+
+        let alert: UIAlertController = UIAlertController(
+            title: Constants.editWishTitle,
+            message: nil,
+            preferredStyle: .alert
+        )
+
+        let currentWish: String = wishArray[indexPath.row]
+
+        // Заполняем поле текущим текстом желания
+        alert.addTextField { textField in
+            textField.text = currentWish
+        }
+
+        let cancelAction: UIAlertAction = UIAlertAction(
+            title: Constants.cancelText,
+            style: .cancel
+        )
+
+        let saveAction: UIAlertAction = UIAlertAction(
+            title: Constants.saveText,
+            style: .default
+        ) { [weak self, weak alert] _ in
+            guard let text = alert?.textFields?.first?.text else {
+                return
+            }
+
+            let updatedWish: String = text.trimmingCharacters(
+                in: .whitespacesAndNewlines
+            )
+
+            guard !updatedWish.isEmpty else {
+                return
+            }
+
+            self?.updateWish(updatedWish, at: indexPath)
+        }
+
+        alert.addAction(cancelAction)
+        alert.addAction(saveAction)
+
+        present(alert, animated: true)
     }
 }
 
@@ -213,5 +288,37 @@ extension WishStoringViewController: UITableViewDataSource {
         default:
             return UITableViewCell()
         }
+    }
+}
+
+// MARK: - UITableViewDelegate
+
+extension WishStoringViewController: UITableViewDelegate {
+
+    // Добавляем редактирование желания свайпом вправо
+    func tableView(
+        _ tableView: UITableView,
+        leadingSwipeActionsConfigurationForRowAt indexPath: IndexPath
+    ) -> UISwipeActionsConfiguration? {
+        guard indexPath.section == Constants.writtenWishesSection else {
+            return nil
+        }
+
+        let editAction: UIContextualAction = UIContextualAction(
+            style: .normal,
+            title: Constants.editActionText
+        ) { [weak self] _, _, completion in
+            completion(true)
+            self?.showEditWishAlert(at: indexPath)
+        }
+
+        editAction.backgroundColor = .systemBlue
+
+        let configuration: UISwipeActionsConfiguration =
+            UISwipeActionsConfiguration(actions: [editAction])
+
+        configuration.performsFirstActionWithFullSwipe = false
+
+        return configuration
     }
 }
